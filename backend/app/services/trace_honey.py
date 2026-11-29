@@ -59,7 +59,9 @@ class TraceHoneyService(BaseModuleService):
 
         return True, ""
 
-    def validate_action(self, entry: dict[str, Any], action: str) -> tuple[bool, str]:
+    def validate_action(
+        self, entry: dict[str, Any], action: str, values: dict[str, Any] | None = None
+    ) -> tuple[bool, str]:
         if action == "生成溯源":
             apiary_id = entry.get("关联蜂场")
             extract_id = entry.get("关联采收")

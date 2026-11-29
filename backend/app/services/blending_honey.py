@@ -28,7 +28,9 @@ class BlendingHoneyService(BaseModuleService):
                 return False, f"关联浓缩记录 {cid} 不存在或已被撤回"
         return True, ""
 
-    def validate_action(self, entry: dict[str, Any], action: str) -> tuple[bool, str]:
+    def validate_action(
+        self, entry: dict[str, Any], action: str, values: dict[str, Any] | None = None
+    ) -> tuple[bool, str]:
         if action == "确认调配":
             conc_id = entry.get("关联浓缩记录")
             if conc_id is not None:

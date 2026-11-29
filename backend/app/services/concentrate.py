@@ -28,7 +28,9 @@ class ConcentrateService(BaseModuleService):
                 return False, f"关联过滤记录 {fid} 不存在或已被撤回"
         return True, ""
 
-    def validate_action(self, entry: dict[str, Any], action: str) -> tuple[bool, str]:
+    def validate_action(
+        self, entry: dict[str, Any], action: str, values: dict[str, Any] | None = None
+    ) -> tuple[bool, str]:
         if action == "记录浓缩":
             filter_id = entry.get("关联过滤记录")
             if filter_id is not None:

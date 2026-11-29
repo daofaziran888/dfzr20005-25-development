@@ -28,7 +28,9 @@ class CustomerFbService(BaseModuleService):
                 return False, f"关联溯源记录 {tid} 不存在或已被撤回"
         return True, ""
 
-    def validate_action(self, entry: dict[str, Any], action: str) -> tuple[bool, str]:
+    def validate_action(
+        self, entry: dict[str, Any], action: str, values: dict[str, Any] | None = None
+    ) -> tuple[bool, str]:
         if action == "关闭客诉":
             trace_id = entry.get("关联溯源")
             if trace_id is not None:

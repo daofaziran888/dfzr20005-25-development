@@ -39,7 +39,9 @@ class HoneyExtractService(BaseModuleService):
 
         return True, ""
 
-    def validate_action(self, entry: dict[str, Any], action: str) -> tuple[bool, str]:
+    def validate_action(
+        self, entry: dict[str, Any], action: str, values: dict[str, Any] | None = None
+    ) -> tuple[bool, str]:
         if action in ("登记采收", "提交确认"):
             colony_id = entry.get("关联蜂群")
             apiary_id = entry.get("关联蜂场")

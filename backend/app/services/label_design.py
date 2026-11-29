@@ -28,7 +28,9 @@ class LabelDesignService(BaseModuleService):
                 return False, f"关联灌装批次 {fid} 不存在或已被撤回"
         return True, ""
 
-    def validate_action(self, entry: dict[str, Any], action: str) -> tuple[bool, str]:
+    def validate_action(
+        self, entry: dict[str, Any], action: str, values: dict[str, Any] | None = None
+    ) -> tuple[bool, str]:
         if action == "审核标签":
             fill_id = entry.get("关联灌装批次")
             if fill_id is not None:

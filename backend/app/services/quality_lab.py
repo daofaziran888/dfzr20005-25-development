@@ -33,7 +33,9 @@ class QualityLabService(BaseModuleService):
                 return False, f"灌装批次 {fid} 尚未提交标签审核，请先完成标签设计"
         return True, ""
 
-    def validate_action(self, entry: dict[str, Any], action: str) -> tuple[bool, str]:
+    def validate_action(
+        self, entry: dict[str, Any], action: str, values: dict[str, Any] | None = None
+    ) -> tuple[bool, str]:
         if action == "签发报告":
             fill_id = entry.get("关联灌装批次")
             if fill_id is not None:

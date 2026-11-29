@@ -28,7 +28,9 @@ class DiseaseCtrlService(BaseModuleService):
                 return False, f"关联蜂群 {cid} 不存在或已被撤回"
         return True, ""
 
-    def validate_action(self, entry: dict[str, Any], action: str) -> tuple[bool, str]:
+    def validate_action(
+        self, entry: dict[str, Any], action: str, values: dict[str, Any] | None = None
+    ) -> tuple[bool, str]:
         if action == "记录防治":
             colony_id = entry.get("关联蜂群")
             if colony_id is not None:

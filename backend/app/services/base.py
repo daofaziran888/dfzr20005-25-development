@@ -20,7 +20,17 @@ class BaseModuleService:
         Returns (ok, error_message)."""
         return True, ""
 
-    def validate_action(self, entry: dict[str, Any], action: str) -> tuple[bool, str]:
+    def initial_status(self, values: dict[str, Any]) -> str:
+        """子类可覆写此方法，按登记内容决定初始状态。"""
+        return self.STATUS_ORDER[0]
+
+    def initial_pending(self, values: dict[str, Any], status: str) -> bool:
+        """子类可覆写此方法，按初始状态决定是否进入待处理列表。"""
+        return True
+
+    def validate_action(
+        self, entry: dict[str, Any], action: str, values: dict[str, Any] | None = None
+    ) -> tuple[bool, str]:
         """子类可覆写此方法，在执行动作前进行跨模块数据验证。
         Returns (ok, error_message)."""
         return True, ""
@@ -68,13 +78,15 @@ class BaseModuleService:
         rows = store.rows(self.MODULE)
         entry = {"id": max((int(row.get("id", 0)) for row in rows), default=0) + 1}
         entry.update({field: values.get(field) for field in self.LIST_FIELDS})
-        entry["status"] = self.STATUS_ORDER[0]
-        entry["pending"] = True
+        entry["status"] = self.initial_status(values)
+        entry["pending"] = self.initial_pending(values, entry["status"])
         entry["abnormal"] = False
         rows.append(entry)
         return entry, []
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def run_action(
+        self, entry_id: int, action: str, values: dict[str, Any] | None = None
+    ) -> tuple[dict[str, Any] | None, str]:
         entry = store.find(self.MODULE, entry_id)
         if entry is None:
             return None, f"{self.ENTITY} {entry_id} 不存在或已归档"
@@ -82,12 +94,12 @@ class BaseModuleService:
         if target is None:
             return None, f"动作「{action}」不属于{self.MODULE}可执行范围"
 
-        ok, msg = self.validate_action(entry, action)
+        ok, msg = self.validate_action(entry, action, values or {})
         if not ok:
             return None, msg
 
         entry["status"] = target
-        entry["pending"] = target != self.STATUS_ORDER[-1]
+        entry["pending"] = target not in (self.STATUS_ORDER[-1], "已完工", "已关闭")
         entry["abnormal"] = action in self.NEGATIVE_ACTIONS
         return entry, f"{self.ENTITY}已{action}"
 

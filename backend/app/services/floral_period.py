@@ -28,7 +28,9 @@ class FloralPeriodService(BaseModuleService):
                 return False, f"关联蜂场 {aid} 不存在或已被撤回"
         return True, ""
 
-    def validate_action(self, entry: dict[str, Any], action: str) -> tuple[bool, str]:
+    def validate_action(
+        self, entry: dict[str, Any], action: str, values: dict[str, Any] | None = None
+    ) -> tuple[bool, str]:
         if action == "记录花期":
             apiary_id = entry.get("关联蜂场")
             if apiary_id is not None:

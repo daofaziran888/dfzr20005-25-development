@@ -11,11 +11,13 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
+│   ├── src/views/RefillView.vue         余料改灌看板（专用页面）
 │   ├── src/data/modules.ts              18个业务模块配置
 │   ├── src/api/              统一请求封装
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
 │   ├── app/routers/resource.py  通用查询/导出/登记/动作接口
+│   ├── app/routers/refill.py    余料改灌专用接口
 │   ├── app/services/<key>.py    每个模块独立领域逻辑
 │   ├── app/services/base.py     共享服务骨架
 │   └── app/store.py          内存数据仓库与示例数据
@@ -59,6 +61,9 @@ npm run dev
 | 过滤工段 | `filter_station` | 过滤记录 | 滤网目数、过滤温度、过滤时长 |
 | 浓缩工序 | `concentrate` | 浓缩记录 | 真空度设定、浓缩温度、蒸发水量 |
 | 蜂蜜调配 | `blending_honey` | 调配批次 | 蜜源配比、调配日期、色泽评分 |
+| 混配余料 | `blend_remainder` | 混配余料 | 罐体、剩余毛重、换桶损耗、待验交回 |
+| 灌装机组 | `production_line` | 灌装机组 | 产线名称、线体状态、当前瓶型 |
+| 改灌方案 | `refill_plan` | 改灌方案 | 待排瓶型组合、计划瓶数、每班净重 |
 | 灌装产线 | `filling_line` | 灌装批次 | 瓶型规格、灌装量、封口方式 |
 | 标签审核 | `label_design` | 标签方案 | 产品名称、配料表、营养成分 |
 | 质量检测 | `quality_lab` | 检测报告 | 检测项目、标准限值、实测数值 |
@@ -68,6 +73,24 @@ npm run dev
 | 发运交付 | `shipment_honey` | 发运单 | 收货客户、物流方式、发运日期 |
 | 客诉反馈 | `customer_fb` | 客诉记录 | 客诉内容、涉及批次、处理进展 |
 | 设备维护 | `equip_maint` | 维护记录 | 设备名称、保养项目、保养周期 |
+
+## 余料改灌
+
+灌装换线后罐内剩料和交回凭据单独记在「混配余料」，班长在「余料改灌」页面
+（`/refill`）同屏核对剩料克数和可排瓶型：
+
+- 确认可用克数 = 剩余毛重 − 换桶损耗 + 已验收交回；罐内余料未验收时保持「待核」，
+  不生成待排组合。
+- 待排瓶型组合只落在当前可用、且适用该批配方的产线上，按可再安排克数和单班能力
+  取整瓶数，展示每班实际可加工净重。
+- 接受方案会预留克数；已被工单占用或方案预留的克数不能再安排给其他工单。
+- 方案可带去灌装产线排活：净重与瓶型随方案带入，生成待开工工单并返回上机次序。
+- 已开工工单保留原领料量；关闭尚未开工的工单会释放其重量，方案退回待排可重新组合。
+- 完工时登记实际瓶数与剩余克数，小结返回实际排成瓶数和剩余可安排余料。
+
+专用接口：`GET /api/refill/board`、`GET /api/refill/remainders/{id}`、
+`POST /api/refill/plans/{id}/actions`、`POST /api/refill/work-orders`、
+`POST /api/refill/work-orders/{id}/actions`、`GET /api/refill/summary/{id}`。
 
 ## 约定
 
